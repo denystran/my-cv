@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VALORANT Optimizer by Bun</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080b0f;
+      --panel: #111820;
+      --panel-2: #151d27;
+      --text: #edf2f6;
+      --muted: #9aa9b7;
+      --line: #263241;
+      --red: #ff4655;
+      --red-soft: rgba(255, 70, 85, .16);
+      --cyan: #40d8d0;
+      --cyan-soft: rgba(64, 216, 208, .14);
+      --yellow: #ffd166;
+      --green: #8bd67a;
+      --shadow: 0 18px 70px rgba(0, 0, 0, .34);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(255, 70, 85, .2), transparent 28rem),
+        radial-gradient(circle at 86% 28%, rgba(64, 216, 208, .16), transparent 24rem),
+        linear-gradient(135deg, #07090d 0%, #0b1118 42%, #110b10 100%);
+      color: var(--text);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1220px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 12px 0 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      color: var(--red);
+      background: var(--red-soft);
+      border: 1px solid rgba(255, 70, 85, .38);
+      border-radius: 8px;
+      box-shadow: inset 0 0 24px rgba(255, 70, 85, .08);
+      flex: 0 0 auto;
+    }
+
+    .mark svg {
+      width: 23px;
+      height: 23px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 30px);
+      letter-spacing: 0;
+      line-height: 1.05;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(17, 24, 32, .7);
+    }
+
+    .lang-btn {
+      min-height: 28px;
+      padding: 4px 9px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .lang-btn[aria-pressed="true"] {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(17, 24, 32, .7);
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .badge strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(330px, .9fr);
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .hero-main {
+      position: relative;
+      overflow: hidden;
+      min-height: 310px;
+      padding: 28px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      background:
+        linear-gradient(100deg, rgba(8, 11, 15, .92), rgba(8, 11, 15, .58)),
+        linear-gradient(135deg, rgba(255, 70, 85, .22), transparent 52%),
+        linear-gradient(60deg, rgba(64, 216, 208, .12), transparent 62%);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-main::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(90deg, transparent, #000 12%, #000 72%, transparent);
+      pointer-events: none;
+    }
+
+    .hero-main::after {
+      content: "";
+      position: absolute;
+      right: -46px;
+      top: -40px;
+      width: 310px;
+      height: 310px;
+      border: 1px solid rgba(64, 216, 208, .42);
+      transform: rotate(45deg);
+      background:
+        linear-gradient(90deg, transparent 47%, rgba(64, 216, 208, .28) 48%, rgba(64, 216, 208, .28) 52%, transparent 53%),
+        linear-gradient(0deg, transparent 47%, rgba(255, 70, 85, .3) 48%, rgba(255, 70, 85, .3) 52%, transparent 53%);
+      opacity: .75;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 640px;
+    }
+
+    .eyebrow {
+      color: var(--cyan);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      margin: 0 0 12px;
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 58px);
+      line-height: .96;
+      letter-spacing: 0;
+    }
+
+    .hero-copy {
+      margin: 18px 0 22px;
+      max-width: 58ch;
+      color: #c5d0da;
+      line-height: 1.6;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .btn.primary {
+      border-color: rgba(255, 70, 85, .8);
+      background: var(--red);
+      color: #fff;
+    }
+
+    .btn.ghost {
+      background: rgba(255,255,255,.04);
+      color: #dce5ec;
+    }
+
+    .btn:focus-visible,
+    .lang-btn:focus-visible,
+    .toggle input:focus-visible + span,
+    select:focus-visible,
+    textarea:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .profile {
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      background: rgba(17, 24, 32, .88);
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .section-title small {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    label.field {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0b1117;
+      color: var(--text);
+      padding: 9px 10px;
+    }
+
+    .score-wrap {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .meter {
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #070b10;
+      border: 1px solid #202b37;
+    }
+
+    .meter span {
+      display: block;
+      height: 100%;
+      width: 58%;
+      background: linear-gradient(90deg, var(--red), var(--yellow), var(--cyan));
+      transition: width .25s ease;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr) 360px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      background: rgba(17, 24, 32, .88);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-pad {
+      padding: 16px;
+    }
+
+    .presets {
+      display: grid;
+      gap: 10px;
+    }
+
+    .preset {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0d131a;
+      color: var(--text);
+      padding: 13px;
+    }
+
+    .preset[aria-pressed="true"] {
+      border-color: rgba(64, 216, 208, .7);
+      background: var(--cyan-soft);
+    }
+
+    .preset strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .preset span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .risk-key {
+      display: grid;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 7px;
+      vertical-align: middle;
+    }
+
+    .dot.low { background: var(--green); }
+    .dot.med { background: var(--yellow); }
+    .dot.high { background: var(--red); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab {
+      min-height: 36px;
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .tab[aria-selected="true"] {
+      color: #fff;
+      border-color: rgba(255, 70, 85, .75);
+      background: var(--red-soft);
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      padding: 16px;
+    }
+
+    .tweak {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #0c1218;
+    }
+
+    .tweak h4 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .tweak p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: #c8d3dd;
+      font-size: 12px;
+      background: rgba(255,255,255,.03);
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: flex-start;
+      min-width: 54px;
+    }
+
+    .toggle input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .toggle span {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      border-radius: 999px;
+      background: #27313e;
+      border: 1px solid #354253;
+      transition: background .2s ease, border .2s ease;
+    }
+
+    .toggle span::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #d8e0e7;
+      transition: transform .2s ease;
+    }
+
+    .toggle input:checked + span {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .toggle input:checked + span::after {
+      transform: translateX(22px);
+      background: #fff;
+    }
+
+    .script-box {
+      padding: 16px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 360px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #070b10;
+      color: #e6edf3;
+      padding: 12px;
+      line-height: 1.45;
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .script-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .note {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      width: min(520px, calc(100% - 28px));
+      padding: 12px 14px;
+      border: 1px solid rgba(64, 216, 208, .45);
+      border-radius: 8px;
+      background: #0b1418;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+      z-index: 5;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 1080px) {
+      .hero,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .script-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .app {
+        width: min(100% - 20px, 1220px);
+        padding-top: 14px;
+      }
+
+      .topbar,
+      .section-title,
+      .toolbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .status {
+        justify-content: flex-start;
+      }
+
+      .hero-main {
+        padding: 20px;
+        min-height: 280px;
+      }
+
+      .field-grid,
+      .script-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .tweak {
+        grid-template-columns: 1fr;
+      }
+
+      .toggle {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M4 4h7l6 13 4-13h7L17 28h-5L4 4Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1>VALORANT Optimizer</h1>
+          <p>Tweak Windows, GPU, mạng và setting game theo preset an toàn.</p>
+        </div>
+      </div>
+      <div class="status">
+        <div class="lang-switch" aria-label="Language">
+          <button class="lang-btn" id="langVi" type="button" aria-pressed="true">VI</button>
+          <button class="lang-btn" id="langEn" type="button" aria-pressed="false">EN</button>
+        </div>
+        <span class="badge">Preset <strong id="presetName">Competitive</strong></span>
+        <span class="badge">Tweak bật <strong id="enabledCount">0</strong></span>
+        <span class="badge">Rủi ro <strong id="riskLevel">Thấp</strong></span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-main">
+        <div class="hero-content">
+          <p class="eyebrow">Aim-ready system tuning</p>
+          <h2>FPS ổn hơn, input lag gọn hơn.</h2>
+          <p class="hero-copy">Chọn cấu hình máy, bật các tweak bạn tin tưởng, rồi xuất script rõ từng dòng. App không đụng file game, bộ nhớ game, macro, hay Vanguard.</p>
+          <div class="actions">
+            <button class="btn primary" id="copyTop" type="button">Copy script</button>
+            <button class="btn ghost" id="downloadTop" type="button">Tải .ps1</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="profile" aria-label="Cấu hình máy">
+        <div class="section-title">
+          <h3>Profile máy</h3>
+          <small>Ước lượng tác động</small>
+        </div>
+        <div class="field-grid">
+          <label class="field">CPU
+            <select id="cpu">
+              <option value="mid">4-6 nhân</option>
+              <option value="low">2-4 nhân cũ</option>
+              <option value="high">8 nhân trở lên</option>
+            </select>
+          </label>
+          <label class="field">GPU
+            <select id="gpu">
+              <option value="mid">GTX 1650 / RX 580+</option>
+              <option value="low">iGPU / GPU yếu</option>
+              <option value="high">RTX / RX đời mới</option>
+            </select>
+          </label>
+          <label class="field">RAM
+            <select id="ram">
+              <option value="16">16 GB</option>
+              <option value="8">8 GB</option>
+              <option value="32">32 GB+</option>
+            </select>
+          </label>
+          <label class="field"><span id="displayLabel">Màn hình</span>
+            <select id="hz">
+              <option value="144">144 Hz+</option>
+              <option value="60">60-75 Hz</option>
+              <option value="240">240 Hz+</option>
+            </select>
+          </label>
+        </div>
+        <div class="score-wrap">
+          <div class="meter-head">
+            <span>Độ phù hợp hiện tại</span>
+            <strong id="scoreText">58%</strong>
+          </div>
+          <div class="meter" aria-hidden="true"><span id="scoreBar"></span></div>
+          <p class="note" id="profileAdvice">Bật preset Competitive để ưu tiên độ trễ thấp và FPS ổn định.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="grid">
+      <aside class="panel panel-pad">
+        <div class="section-title">
+          <h3>Preset</h3>
+        </div>
+        <div class="presets" id="presets"></div>
+        <div class="risk-key">
+          <div><span class="dot low"></span>Thấp: dễ hoàn tác, ít rủi ro.</div>
+          <div><span class="dot med"></span>Vừa: nên đọc kỹ trước khi chạy.</div>
+          <div><span class="dot high"></span>Cao: không tự bật trong preset.</div>
+        </div>
+      </aside>
+
+      <section class="panel">
+        <div class="toolbar">
+          <div class="tabs" id="tabs" role="tablist" aria-label="Nhóm tweak"></div>
+          <button class="btn ghost" id="selectSafe" type="button">Bật tweak an toàn</button>
+        </div>
+        <div class="list" id="tweakList"></div>
+      </section>
+
+      <aside class="panel">
+        <div class="toolbar">
+          <div>
+            <strong>Script PowerShell</strong>
+            <div class="note" style="margin:4px 0 0">Xem trước, copy, hoặc tải file.</div>
+          </div>
+        </div>
+        <div class="script-box">
+          <textarea id="script" spellcheck="false" aria-label="Script PowerShell"></textarea>
+          <div class="script-actions">
+            <button class="btn primary" id="copyScript" type="button">Copy</button>
+            <button class="btn" id="downloadScript" type="button">Tải .ps1</button>
+          </div>
+          <p class="note">Chạy PowerShell bằng quyền Administrator. Tạo restore point trước khi chỉnh sâu hệ thống.</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const categories = ["Windows", "GPU", "Network", "VALORANT", "Clean"];
+    const presets = [
+      { id: "safe", name: "Safe FPS", desc: "Tối ưu nhẹ, ưu tiên ổn định và dễ hoàn tác.", picks: ["gameMode", "powerHigh", "tempClean", "dnsFlush", "valoLow", "reflex"] },
+      { id: "competitive", name: "Competitive", desc: "Cân bằng FPS, frametime và input latency.", picks: ["gameMode", "powerUltimate", "xboxDvr", "tempClean", "dnsFlush", "valoLow", "reflex", "fullscreenOpt", "gpuScheduling"] },
+      { id: "stability", name: "Streamer Stability", desc: "Giảm spike khi vừa chơi vừa Discord/record.", picks: ["gameMode", "powerHigh", "tempClean", "dnsFlush", "valoLow", "reflex", "backgroundApps"] }
+    ];
+
+    const tweaks = [
+      {
+        id: "gameMode",
+        category: "Windows",
+        title: "Bật Windows Game Mode",
+        body: "Ưu tiên tài nguyên cho game đang chạy, hợp với hầu hết máy Windows 10/11.",
+        impact: 8,
+        latency: 6,
+        risk: "low",
+        command: [
+          "reg add \"HKCU\\Software\\Microsoft\\GameBar\" /v AllowAutoGameMode /t REG_DWORD /d 1 /f",
+          "reg add \"HKCU\\Software\\Microsoft\\GameBar\" /v AutoGameModeEnabled /t REG_DWORD /d 1 /f"
+        ],
+        restore: [
+          "reg add \"HKCU\\Software\\Microsoft\\GameBar\" /v AllowAutoGameMode /t REG_DWORD /d 0 /f",
+          "reg add \"HKCU\\Software\\Microsoft\\GameBar\" /v AutoGameModeEnabled /t REG_DWORD /d 0 /f"
+        ]
+      },
+      {
+        id: "powerHigh",
+        category: "Windows",
+        title: "Power plan High performance",
+        body: "Giảm tình trạng CPU hạ xung quá nhanh khi vào combat hoặc alt-tab.",
+        impact: 7,
+        latency: 6,
+        risk: "low",
+        command: ["powercfg /setactive SCHEME_MIN"],
+        restore: ["powercfg /setactive SCHEME_BALANCED"]
+      },
+      {
+        id: "powerUltimate",
+        category: "Windows",
+        title: "Power plan Ultimate Performance",
+        body: "Tạo và bật plan Ultimate Performance nếu Windows hỗ trợ. Máy laptop nên cắm sạc.",
+        impact: 9,
+        latency: 7,
+        risk: "med",
+        command: [
+          "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61",
+          "powercfg /setactive e9a42b02-d5df-448d-aa00-03f14749eb61"
+        ],
+        restore: ["powercfg /setactive SCHEME_BALANCED"]
+      },
+      {
+        id: "xboxDvr",
+        category: "Windows",
+        title: "Tắt Xbox Game DVR capture nền",
+        body: "Giảm overlay/record nền có thể tạo frametime spike trên máy yếu hoặc RAM 8 GB.",
+        impact: 7,
+        latency: 5,
+        risk: "low",
+        command: [
+          "reg add \"HKCU\\System\\GameConfigStore\" /v GameDVR_Enabled /t REG_DWORD /d 0 /f",
+          "reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR\" /v AppCaptureEnabled /t REG_DWORD /d 0 /f"
+        ],
+        restore: [
+          "reg add \"HKCU\\System\\GameConfigStore\" /v GameDVR_Enabled /t REG_DWORD /d 1 /f",
+          "reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR\" /v AppCaptureEnabled /t REG_DWORD /d 1 /f"
+        ]
+      },
+      {
+        id: "backgroundApps",
+        category: "Windows",
+        title: "Nhắc tắt app nền trước khi queue",
+        body: "Không ép registry. Script chỉ in checklist để tắt updater, browser tab nặng, launcher không dùng.",
+        impact: 6,
+        latency: 5,
+        risk: "low",
+        command: [
+          "Write-Host \"Checklist: đóng browser tab nặng, launcher không cần, app update, overlay thừa trước khi vào VALORANT.\""
+        ],
+        restore: ["Write-Host \"Không có thay đổi hệ thống để hoàn tác.\""]
+      },
+      {
+        id: "gpuScheduling",
+        category: "GPU",
+        title: "Hardware-accelerated GPU scheduling",
+        body: "Có thể giảm latency trên GPU đời mới, nhưng một số máy lại kém ổn định hơn. Test 2-3 trận deathmatch.",
+        impact: 6,
+        latency: 7,
+        risk: "med",
+        command: ["reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\" /v HwSchMode /t REG_DWORD /d 2 /f"],
+        restore: ["reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\" /v HwSchMode /t REG_DWORD /d 1 /f"]
+      },
+      {
+        id: "shaderCache",
+        category: "GPU",
+        title: "Giữ shader cache ở driver",
+        body: "Script chỉ nhắc kiểm tra NVIDIA/AMD control panel, không chỉnh sâu vì mỗi driver có UI khác nhau.",
+        impact: 5,
+        latency: 3,
+        risk: "low",
+        command: ["Write-Host \"Driver GPU: bật shader cache/default cache size, ưu tiên Performance cho VALORANT nếu có profile riêng.\""],
+        restore: ["Write-Host \"Mở driver control panel và trả về default nếu cần.\""]
+      },
+      {
+        id: "dnsFlush",
+        category: "Network",
+        title: "Flush DNS và reset Winsock nhẹ",
+        body: "Dọn cache DNS, reset socket stack. Có thể cần restart để nhận đủ hiệu lực.",
+        impact: 4,
+        latency: 4,
+        risk: "low",
+        command: ["ipconfig /flushdns", "netsh winsock reset"],
+        restore: ["Write-Host \"Winsock reset không cần restore; restart máy nếu mạng bất thường.\""]
+      },
+      {
+        id: "netAdapter",
+        category: "Network",
+        title: "Không tắt Nagle/TCP bằng registry",
+        body: "Đây là tweak hay bị truyền miệng. App để trạng thái cảnh báo vì có thể làm mạng tệ hơn tùy router/ISP.",
+        impact: 2,
+        latency: 2,
+        risk: "high",
+        command: ["Write-Warning \"Không tự áp dụng Nagle/TCP registry tweak. Chỉ test nếu bạn biết adapter GUID và có backup.\""],
+        restore: ["Write-Host \"Xóa lại khóa TcpAckFrequency/TCPNoDelay nếu bạn từng tự thêm.\""]
+      },
+      {
+        id: "valoLow",
+        category: "VALORANT",
+        title: "Preset setting trong game: Low + clarity",
+        body: "Material/Texture/Detail/UI thấp, VSync off, Multithreaded Rendering on, Improve Clarity tùy mắt.",
+        impact: 9,
+        latency: 6,
+        risk: "low",
+        command: ["Write-Host \"VALORANT settings: Multithreaded Rendering ON, VSync OFF, Anti-Aliasing thấp, Anisotropic 1x-4x, shadows OFF.\""],
+        restore: ["Write-Host \"Đổi lại trong menu Video của VALORANT theo ý bạn.\""]
+      },
+      {
+        id: "reflex",
+        category: "VALORANT",
+        title: "NVIDIA Reflex / Low Latency",
+        body: "Nếu có NVIDIA Reflex trong game, bật On + Boost khi GPU bị tải cao. AMD dùng Anti-Lag trong driver nếu ổn định.",
+        impact: 7,
+        latency: 9,
+        risk: "low",
+        command: ["Write-Host \"VALORANT: bật NVIDIA Reflex On + Boost nếu có. AMD: test Anti-Lag trong driver.\""],
+        restore: ["Write-Host \"Tắt Reflex/Anti-Lag nếu thấy stutter hoặc input feel lạ.\""]
+      },
+      {
+        id: "fullscreenOpt",
+        category: "VALORANT",
+        title: "Kiểm tra Fullscreen Optimization",
+        body: "Một số máy mượt hơn khi tắt tối ưu toàn màn hình cho shortcut, số khác thì không. Script chỉ mở thư mục Riot.",
+        impact: 5,
+        latency: 5,
+        risk: "med",
+        command: ["explorer \"$env:LOCALAPPDATA\\VALORANT\""],
+        restore: ["Write-Host \"Bật lại Fullscreen Optimization trong Properties nếu test không tốt.\""]
+      },
+      {
+        id: "tempClean",
+        category: "Clean",
+        title: "Dọn TEMP của user",
+        body: "Xóa file tạm có thể xóa được. File đang dùng sẽ bị bỏ qua, không ép xóa thư mục hệ thống.",
+        impact: 4,
+        latency: 2,
+        risk: "low",
+        command: ["Remove-Item -Path \"$env:TEMP\\*\" -Recurse -Force -ErrorAction SilentlyContinue"],
+        restore: ["Write-Host \"File TEMP đã xóa không restore được, nhưng Windows/app sẽ tự tạo lại khi cần.\""]
+      },
+      {
+        id: "startupCheck",
+        category: "Clean",
+        title: "Mở Startup Apps để tắt app thừa",
+        body: "Đi thẳng tới Settings để bạn tắt app khởi động cùng Windows, không tự disable dịch vụ.",
+        impact: 5,
+        latency: 3,
+        risk: "low",
+        command: ["Start-Process \"ms-settings:startupapps\""],
+        restore: ["Start-Process \"ms-settings:startupapps\""]
+      }
+    ];
+
+    const state = {
+      preset: "competitive",
+      category: "Windows",
+      lang: "vi",
+      enabled: new Set()
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const i18n = {
+      vi: {
+        brandCopy: "Tweak Windows, GPU, mạng và setting game theo preset an toàn.",
+        enabledLabel: "Tweak bật",
+        riskLabel: "Rủi ro",
+        heroTitle: "FPS ổn hơn, input lag gọn hơn.",
+        heroCopy: "Chọn cấu hình máy, bật các tweak bạn tin tưởng, rồi xuất script rõ từng dòng. App không đụng file game, bộ nhớ game, macro, hay Vanguard.",
+        download: "Tải .ps1",
+        profileAria: "Cấu hình máy",
+        profileTitle: "Profile máy",
+        profileHint: "Ước lượng tác động",
+        cpuMid: "4-6 nhân",
+        cpuLow: "2-4 nhân cũ",
+        cpuHigh: "8 nhân trở lên",
+        gpuLow: "iGPU / GPU yếu",
+        gpuHigh: "RTX / RX đời mới",
+        display: "Màn hình",
+        scoreLabel: "Độ phù hợp hiện tại",
+        adviceHigh: "Profile đang khá gọn. Test Deathmatch 10 phút và quan sát frametime.",
+        adviceMid: "Ổn để bắt đầu. Ưu tiên setting trong game và app nền trước khi chỉnh registry sâu.",
+        adviceLow: "Máy có thể bị nghẽn CPU/GPU/RAM. Chọn Safe FPS và giảm setting trong game trước.",
+        riskLowLine: "Thấp: dễ hoàn tác, ít rủi ro.",
+        riskMedLine: "Vừa: nên đọc kỹ trước khi chạy.",
+        riskHighLine: "Cao: không tự bật trong preset.",
+        tabsAria: "Nhóm tweak",
+        safeButton: "Bật tweak an toàn",
+        scriptHint: "Xem trước, copy, hoặc tải file.",
+        scriptNote: "Chạy PowerShell bằng quyền Administrator. Tạo restore point trước khi chỉnh sâu hệ thống.",
+        riskLow: "Thấp",
+        riskMed: "Vừa",
+        riskHigh: "Cao",
+        enabledAria: "Bật",
+        copied: "Đã copy script.",
+        downloaded: "Đã tạo file .ps1.",
+        safeToast: "Đã bật các tweak rủi ro thấp.",
+        presetToast: "Đã chọn preset",
+        scriptHeader: [
+          "# VALORANT Optimizer",
+          "# Chay PowerShell bang quyen Administrator.",
+          "# Script nay khong can thiep Vanguard, file game, memory, macro, hay hanh vi gameplay.",
+          "# Nen tao System Restore Point truoc khi ap dung."
+        ],
+        doneLine: "Write-Host \"Done. Restart Windows neu tweak yeu cau hoac neu ban vua reset Winsock.\""
+      },
+      en: {
+        brandCopy: "Tune Windows, GPU, network, and game settings with safe presets.",
+        enabledLabel: "Enabled",
+        riskLabel: "Risk",
+        heroTitle: "Smoother FPS, cleaner input latency.",
+        heroCopy: "Pick your PC profile, enable the tweaks you trust, then export a script with every line visible. The app does not touch game files, game memory, macros, or Vanguard.",
+        download: "Download .ps1",
+        profileAria: "PC profile",
+        profileTitle: "PC profile",
+        profileHint: "Impact estimate",
+        cpuMid: "4-6 cores",
+        cpuLow: "Older 2-4 cores",
+        cpuHigh: "8+ cores",
+        gpuLow: "iGPU / low-end GPU",
+        gpuHigh: "Modern RTX / RX",
+        display: "Display",
+        scoreLabel: "Current fit score",
+        adviceHigh: "This profile is already pretty clean. Test 10 minutes of Deathmatch and watch frametime.",
+        adviceMid: "Good starting point. Prioritize in-game settings and background apps before deep registry edits.",
+        adviceLow: "Your PC may be CPU/GPU/RAM limited. Use Safe FPS and lower in-game settings first.",
+        riskLowLine: "Low: easy to undo, low risk.",
+        riskMedLine: "Medium: read carefully before running.",
+        riskHighLine: "High: not enabled by presets.",
+        tabsAria: "Tweak groups",
+        safeButton: "Enable safe tweaks",
+        scriptHint: "Preview, copy, or download the file.",
+        scriptNote: "Run PowerShell as Administrator. Create a restore point before deeper system changes.",
+        riskLow: "Low",
+        riskMed: "Medium",
+        riskHigh: "High",
+        enabledAria: "Enable",
+        copied: "Script copied.",
+        downloaded: "Created .ps1 file.",
+        safeToast: "Enabled low-risk tweaks.",
+        presetToast: "Selected preset",
+        scriptHeader: [
+          "# VALORANT Optimizer",
+          "# Run PowerShell as Administrator.",
+          "# This script does not touch Vanguard, game files, game memory, macros, or gameplay behavior.",
+          "# Create a System Restore Point before applying changes."
+        ],
+        doneLine: "Write-Host \"Done. Restart Windows if a tweak requires it or if Winsock was reset.\""
+      }
+    };
+
+    const presetText = {
+      safe: {
+        en: { name: "Safe FPS", desc: "Light tuning that prioritizes stability and easy rollback." }
+      },
+      competitive: {
+        en: { name: "Competitive", desc: "Balances FPS, frametime, and input latency." }
+      },
+      stability: {
+        en: { name: "Streamer Stability", desc: "Reduces spikes while playing with Discord or recording tools open." }
+      }
+    };
+
+    const tweakText = {
+      gameMode: {
+        en: {
+          title: "Enable Windows Game Mode",
+          body: "Prioritizes resources for the active game. Works well for most Windows 10/11 PCs."
+        }
+      },
+      powerHigh: {
+        en: {
+          title: "High Performance power plan",
+          body: "Reduces cases where the CPU clocks down too aggressively during fights or alt-tab moments."
+        }
+      },
+      powerUltimate: {
+        en: {
+          title: "Ultimate Performance power plan",
+          body: "Creates and enables Ultimate Performance if Windows supports it. Laptops should stay plugged in."
+        }
+      },
+      xboxDvr: {
+        en: {
+          title: "Disable Xbox Game DVR background capture",
+          body: "Reduces background overlays or recording features that can cause frametime spikes on weaker PCs or 8 GB RAM systems."
+        }
+      },
+      backgroundApps: {
+        en: {
+          title: "Background app checklist before queue",
+          body: "Does not force registry changes. The script only prints a reminder to close heavy tabs, updaters, and unused launchers."
+        }
+      },
+      gpuScheduling: {
+        en: {
+          title: "Hardware-accelerated GPU scheduling",
+          body: "Can reduce latency on newer GPUs, but some PCs become less stable. Test two or three Deathmatch games."
+        }
+      },
+      shaderCache: {
+        en: {
+          title: "Keep driver shader cache enabled",
+          body: "The script only reminds you to check the NVIDIA/AMD control panel because each driver exposes this differently."
+        }
+      },
+      dnsFlush: {
+        en: {
+          title: "Flush DNS and lightly reset Winsock",
+          body: "Clears DNS cache and resets the socket stack. A restart may be needed for full effect."
+        }
+      },
+      netAdapter: {
+        en: {
+          title: "Do not blindly disable Nagle/TCP in registry",
+          body: "This common tweak can make networking worse depending on your router or ISP, so the app leaves it as a warning."
+        }
+      },
+      valoLow: {
+        en: {
+          title: "In-game preset: Low + clarity",
+          body: "Use low Material/Texture/Detail/UI, VSync off, Multithreaded Rendering on, and Improve Clarity to taste."
+        }
+      },
+      reflex: {
+        en: {
+          title: "NVIDIA Reflex / Low Latency",
+          body: "If VALORANT shows NVIDIA Reflex, use On + Boost when GPU-bound. AMD users can test Anti-Lag in the driver."
+        }
+      },
+      fullscreenOpt: {
+        en: {
+          title: "Check Fullscreen Optimization",
+          body: "Some PCs run smoother with fullscreen optimization disabled for the shortcut; others do not. The script only opens the Riot folder."
+        }
+      },
+      tempClean: {
+        en: {
+          title: "Clean user TEMP files",
+          body: "Deletes temporary files that can be removed. Files currently in use are skipped; no system folders are force-deleted."
+        }
+      },
+      startupCheck: {
+        en: {
+          title: "Open Startup Apps to disable extras",
+          body: "Opens Settings so you can disable startup apps yourself. It does not automatically disable services."
+        }
+      }
+    };
+
+    function text() {
+      return i18n[state.lang];
+    }
+
+    function localPreset(preset) {
+      return state.lang === "en" && presetText[preset.id]?.en
+        ? { ...preset, ...presetText[preset.id].en }
+        : preset;
+    }
+
+    function localTweak(item) {
+      return state.lang === "en" && tweakText[item.id]?.en
+        ? { ...item, ...tweakText[item.id].en }
+        : item;
+    }
+
+    function riskLabel(risk) {
+      const copy = text();
+      return risk === "low" ? copy.riskLow : risk === "med" ? copy.riskMed : copy.riskHigh;
+    }
+
+    function toast(message) {
+      const el = $("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function applyPreset(id) {
+      const preset = presets.find(item => item.id === id);
+      const shown = localPreset(preset);
+      state.preset = id;
+      state.enabled = new Set(preset.picks);
+      render();
+      toast(`${text().presetToast} ${shown.name}.`);
+    }
+
+    function scoreProfile() {
+      let base = 46;
+      const cpu = $("cpu").value;
+      const gpu = $("gpu").value;
+      const ram = $("ram").value;
+      const hz = $("hz").value;
+      if (cpu === "high") base += 12;
+      if (cpu === "low") base -= 8;
+      if (gpu === "high") base += 12;
+      if (gpu === "low") base -= 9;
+      if (ram === "32") base += 7;
+      if (ram === "8") base -= 7;
+      if (hz === "240") base += 8;
+      if (hz === "60") base -= 5;
+      const enabledImpact = Array.from(state.enabled).reduce((sum, id) => {
+        const tweak = tweaks.find(item => item.id === id);
+        return sum + (tweak ? tweak.impact * .75 + tweak.latency * .5 : 0);
+      }, 0);
+      return Math.max(18, Math.min(98, Math.round(base + enabledImpact / 3.4)));
+    }
+
+    function buildScript(restore = false) {
+      const selected = tweaks.filter(item => state.enabled.has(item.id));
+      const lines = [
+        ...text().scriptHeader,
+        "",
+        "Write-Host \"VALORANT Optimizer starting...\"",
+        ""
+      ];
+
+      selected.forEach(item => {
+        const shown = localTweak(item);
+        lines.push(`# ${restore ? "Restore" : "Apply"}: ${shown.title} | Risk: ${riskLabel(item.risk)}`);
+        (restore ? item.restore : item.command).forEach(command => lines.push(command));
+        lines.push("");
+      });
+
+      lines.push(text().doneLine);
+      return lines.join("\n");
+    }
+
+    function renderPresets() {
+      $("presets").innerHTML = presets.map(preset => {
+        const shown = localPreset(preset);
+        return `
+        <button class="preset" type="button" aria-pressed="${state.preset === preset.id}" data-preset="${preset.id}">
+          <strong>${shown.name}</strong>
+          <span>${shown.desc}</span>
+        </button>
+      `;
+      }).join("");
+      document.querySelectorAll("[data-preset]").forEach(button => {
+        button.addEventListener("click", () => applyPreset(button.dataset.preset));
+      });
+    }
+
+    function renderTabs() {
+      $("tabs").innerHTML = categories.map(category => `
+        <button class="tab" type="button" role="tab" aria-selected="${state.category === category}" data-category="${category}">
+          ${category}
+        </button>
+      `).join("");
+      document.querySelectorAll("[data-category]").forEach(button => {
+        button.addEventListener("click", () => {
+          state.category = button.dataset.category;
+          render();
+        });
+      });
+    }
+
+    function renderTweaks() {
+      const visible = tweaks.filter(item => item.category === state.category);
+      $("tweakList").innerHTML = visible.map(item => {
+        const shown = localTweak(item);
+        return `
+        <article class="tweak">
+          <div>
+            <h4>${shown.title}</h4>
+            <p>${shown.body}</p>
+            <div class="meta">
+              <span class="pill"><span class="dot ${item.risk}"></span>${riskLabel(item.risk)}</span>
+              <span class="pill">FPS ${item.impact}/10</span>
+              <span class="pill">Latency ${item.latency}/10</span>
+            </div>
+          </div>
+          <label class="toggle" aria-label="${text().enabledAria} ${shown.title}">
+            <input type="checkbox" data-tweak="${item.id}" ${state.enabled.has(item.id) ? "checked" : ""}>
+            <span></span>
+          </label>
+        </article>
+      `;
+      }).join("");
+      document.querySelectorAll("[data-tweak]").forEach(input => {
+        input.addEventListener("change", () => {
+          if (input.checked) state.enabled.add(input.dataset.tweak);
+          else state.enabled.delete(input.dataset.tweak);
+          renderStatus();
+        });
+      });
+    }
+
+    function renderStatus() {
+      const preset = presets.find(item => item.id === state.preset);
+      const shownPreset = localPreset(preset);
+      const selected = tweaks.filter(item => state.enabled.has(item.id));
+      const hasHigh = selected.some(item => item.risk === "high");
+      const hasMed = selected.some(item => item.risk === "med");
+      const score = scoreProfile();
+      $("presetName").textContent = shownPreset.name;
+      $("enabledCount").textContent = selected.length;
+      $("riskLevel").textContent = hasHigh ? text().riskHigh : hasMed ? text().riskMed : text().riskLow;
+      $("scoreText").textContent = `${score}%`;
+      $("scoreBar").style.width = `${score}%`;
+      $("profileAdvice").textContent = score >= 82
+        ? text().adviceHigh
+        : score >= 62
+          ? text().adviceMid
+          : text().adviceLow;
+      $("script").value = buildScript(false);
+    }
+
+    function renderStaticText() {
+      const copy = text();
+      document.documentElement.lang = state.lang === "en" ? "en" : "vi";
+      document.querySelector(".brand p").textContent = copy.brandCopy;
+      document.querySelectorAll(".badge")[1].firstChild.textContent = `${copy.enabledLabel} `;
+      document.querySelectorAll(".badge")[2].firstChild.textContent = `${copy.riskLabel} `;
+      document.querySelector(".hero h2").textContent = copy.heroTitle;
+      document.querySelector(".hero-copy").textContent = copy.heroCopy;
+      $("downloadTop").textContent = copy.download;
+      document.querySelector(".profile").setAttribute("aria-label", copy.profileAria);
+      document.querySelector(".profile .section-title h3").textContent = copy.profileTitle;
+      document.querySelector(".profile .section-title small").textContent = copy.profileHint;
+      $("cpu").options[0].textContent = copy.cpuMid;
+      $("cpu").options[1].textContent = copy.cpuLow;
+      $("cpu").options[2].textContent = copy.cpuHigh;
+      $("gpu").options[1].textContent = copy.gpuLow;
+      $("gpu").options[2].textContent = copy.gpuHigh;
+      $("displayLabel").textContent = copy.display;
+      document.querySelector(".meter-head span").textContent = copy.scoreLabel;
+      const riskLines = document.querySelectorAll(".risk-key div");
+      riskLines[0].lastChild.textContent = copy.riskLowLine;
+      riskLines[1].lastChild.textContent = copy.riskMedLine;
+      riskLines[2].lastChild.textContent = copy.riskHighLine;
+      $("tabs").setAttribute("aria-label", copy.tabsAria);
+      $("selectSafe").textContent = copy.safeButton;
+      document.querySelector("aside.panel .toolbar .note").textContent = copy.scriptHint;
+      $("downloadScript").textContent = copy.download;
+      document.querySelector(".script-box .note").textContent = copy.scriptNote;
+      $("langVi").setAttribute("aria-pressed", state.lang === "vi");
+      $("langEn").setAttribute("aria-pressed", state.lang === "en");
+    }
+
+    function render() {
+      renderStaticText();
+      renderPresets();
+      renderTabs();
+      renderTweaks();
+      renderStatus();
+    }
+
+    async function copyScript() {
+      await navigator.clipboard.writeText($("script").value);
+      toast(text().copied);
+    }
+
+    function downloadScript() {
+      const blob = new Blob([$("script").value], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "valorant-optimizer.ps1";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(a.href);
+      toast(text().downloaded);
+    }
+
+    $("langVi").addEventListener("click", () => {
+      state.lang = "vi";
+      render();
+    });
+    $("langEn").addEventListener("click", () => {
+      state.lang = "en";
+      render();
+    });
+    ["cpu", "gpu", "ram", "hz"].forEach(id => $(id).addEventListener("change", renderStatus));
+    $("copyScript").addEventListener("click", copyScript);
+    $("copyTop").addEventListener("click", copyScript);
+    $("downloadScript").addEventListener("click", downloadScript);
+    $("downloadTop").addEventListener("click", downloadScript);
+    $("selectSafe").addEventListener("click", () => {
+      state.enabled = new Set(tweaks.filter(item => item.risk === "low").map(item => item.id));
+      render();
+      toast(text().safeToast);
+    });
+
+    applyPreset("competitive");
+  </script>
+</body>
+</html>
